@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>直线与圆的位置关系辅助工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f9f7f0 0%, #e8f4f8 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c6e49;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #8cb369 0%, #4c956c 100%);
+            border-radius: 2px;
+        }
+        
+        .content-wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .input-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .visualization-panel {
+            flex: 1;
+            min-width: 400px;
+            background: rgba(248, 249, 250, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(222, 226, 230, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-section {
+            background: rgba(248, 249, 250, 0.7);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(222, 226, 230, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: inline-block;
+            width: 160px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 17px;
+        }
+        
+        input[type="number"] {
+            width: 100px;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        input[type="number"]:focus {
+            border-color: #8cb369;
+            box-shadow: 0 0 0 3px rgba(140, 179, 105, 0.25);
+            outline: none;
+        }
+        
+        .equation-input {
+            width: 80px !important;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .equation-label {
+            font-weight: 600;
+            color: #495057;
+            margin: 0 8px;
+            font-size: 18px;
+        }
+        
+        button {
+            display: block;
+            margin: 30px auto;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, #8cb369 0%, #4c956c 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 149, 108, 0.3);
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 149, 108, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            display: none;
+            background: rgba(248, 249, 250, 0.7);
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border: 1px solid rgba(222, 226, 230, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c6e49;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(140, 179, 105, 0.3);
+        }
+        
+        .calculation-step {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            line-height: 1.7;
+            border-left: 4px solid #8cb369;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .final-result {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(140, 179, 105, 0.15) 0%, rgba(76, 149, 108, 0.15) 100%);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c6e49;
+            border: 1px solid rgba(140, 179, 105, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .error {
+            color: #d32f2f;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 235, 238, 0.7);
+            border-radius: 8px;
+            border: 1px solid rgba(211, 47, 47, 0.2);
+        }
+        
+        #canvas {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .canvas-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c6e49;
+            margin-bottom: 15px;
+        }
+        
+        .legend {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            font-size: 14px;
+            border: 1px solid rgba(222, 226, 230, 0.5);
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .legend-color {
+            display: inline-block;
+            width: 20px;
+            height: 3px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>直线与圆的位置关系辅助工具</h1>
+        
+        <div class="content-wrapper">
+            <div class="input-panel">
+                <div class="input-section">
+                    <div class="input-group">
+                        <label>圆心坐标：</label>
+                        <input type="number" id="x1" placeholder="x₁" step="0.01" value="0">
+                        <span class="equation-label">,</span>
+                        <input type="number" id="y1" placeholder="y₁" step="0.01" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>圆的半径：</label>
+                        <input type="number" id="r" placeholder="r" step="0.01" min="0" value="5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>直线方程：</label>
+                        <input type="number" id="A" class="equation-input" placeholder="A" step="0.01" value="1">
+                        <span class="equation-label">x +</span>
+                        <input type="number" id="B" class="equation-input" placeholder="B" step="0.01" value="1">
+                        <span class="equation-label">y +</span>
+                        <input type="number" id="C" class="equation-input" placeholder="C" step="0.01" value="-5">
+                        <span class="equation-label">= 0</span>
+                    </div>
+                    
+                    <button onclick="calculateRelationship()">计算位置关系</button>
+                </div>
+                
+                <div id="result" class="result-section">
+                    <div class="result-title">计算过程与结果</div>
+                    <div id="calculation-steps"></div>
+                    <div id="final-result" class="final-result"></div>
+                </div>
+            </div>
+            
+            <div class="visualization-panel">
+                <div class="canvas-title">图形展示</div>
+                <canvas id="canvas" width="500" height="500"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #e74c3c;"></span>
+                        <span>圆</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #3498db;"></span>
+                        <span>直线</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #2c3e50;"></span>
+                        <span>坐标轴</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const scale = 40; // 缩放比例
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        
+        // 绘制坐标系
+        function drawCoordinateSystem() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            
+            // X轴
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+            
+            // Y轴
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+            
+            // 绘制刻度
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#2c3e50';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            
+            // X轴刻度
+            for (let i = -6; i <= 6; i++) {
+                if (i !== 0) {
+                    const x = centerX + i * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(x, centerY - 5);
+                    ctx.lineTo(x, centerY + 5);
+                    ctx.stroke();
+                    ctx.fillText(i.toString(), x, centerY + 8);
+                }
+            }
+            
+            // Y轴刻度
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            for (let i = -6; i <= 6; i++) {
+                if (i !== 0) {
+                    const y = centerY - i * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - 5, y);
+                    ctx.lineTo(centerX + 5, y);
+                    ctx.stroke();
+                    ctx.fillText(i.toString(), centerX + 8, y);
+                }
+            }
+            
+            // 原点
+            ctx.fillText('O', centerX + 8, centerY - 8);
+        }
+        
+        // 绘制圆
+        function drawCircle(x, y, r) {
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(centerX + x * scale, centerY - y * scale, r * scale, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // 绘制圆心
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(centerX + x * scale, centerY - y * scale, 4, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        
+        // 绘制直线
+        function drawLine(A, B, C) {
+            ctx.strokeStyle = '#3498db';
+            ctx.lineWidth = 3;
+            
+            // 计算直线与画布边界的交点
+            let x1, y1, x2, y2;
+            
+            if (Math.abs(B) < 1e-10) {
+                // 垂直线
+                x1 = x2 = -C / A;
+                y1 = -6;
+                y2 = 6;
+            } else {
+                // 一般情况
+                const k = -A / B;
+                const b = -C / B;
+                
+                // 计算与边界交点
+                x1 = -6;
+                y1 = k * x1 + b;
+                x2 = 6;
+                y2 = k * x2 + b;
+                
+                // 检查是否需要交换点
+                if (y1 < -6 || y1 > 6) {
+                    if (k !== 0) {
+                        if (y1 < -6) {
+                            y1 = -6;
+                            x1 = (y1 - b) / k;
+                        } else {
+                            y1 = 6;
+                            x1 = (y1 - b) / k;
+                        }
+                    }
+                }
+                
+                if (y2 < -6 || y2 > 6) {
+                    if (k !== 0) {
+                        if (y2 < -6) {
+                            y2 = -6;
+                            x2 = (y2 - b) / k;
+                        } else {
+                            y2 = 6;
+                            x2 = (y2 - b) / k;
+                        }
+                    }
+                }
+            }
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX + x1 * scale, centerY - y1 * scale);
+            ctx.lineTo(centerX + x2 * scale, centerY - y2 * scale);
+            ctx.stroke();
+        }
+        
+        function calculateRelationship() {
+            // 获取输入值
+            const x1 = parseFloat(document.getElementById('x1').value);
+            const y1 = parseFloat(document.getElementById('y1').value);
+            const r = parseFloat(document.getElementById('r').value);
+            const A = parseFloat(document.getElementById('A').value);
+            const B = parseFloat(document.getElementById('B').value);
+            const C = parseFloat(document.getElementById('C').value);
+            
+            // 验证输入
+            if (isNaN(x1) || isNaN(y1) || isNaN(r) || isNaN(A) || isNaN(B) || isNaN(C)) {
+                alert('请填写所有参数！');
+                return;
+            }
+            
+            if (r <= 0) {
+                alert('圆的半径必须大于0！');
+                return;
+            }
+            
+            if (A === 0 && B === 0) {
+                alert('直线方程的A和B不能同时为0！');
+                return;
+            }
+            
+            // 重新绘制图形
+            drawCoordinateSystem();
+            drawCircle(x1, y1, r);
+            drawLine(A, B, C);
+            
+            // 计算圆心到直线的距离
+            const numerator = Math.abs(A * x1 + B * y1 + C);
+            const denominator = Math.sqrt(A * A + B * B);
+            const d = numerator / denominator;
+            
+            // 判断位置关系
+            let relationship;
+            let relationshipDesc;
+            if (d > r) {
+                relationship = '相离';
+                relationshipDesc = 'd > r，直线与圆相离';
+            } else if (Math.abs(d - r) < 1e-10) {
+                relationship = '相切';
+                relationshipDesc = 'd = r，直线与圆相切';
+            } else {
+                relationship = '相交';
+                relationshipDesc = 'd < r，直线与圆相交';
+            }
+            
+            // 显示计算过程
+            const stepsHTML = `
+                <div class="calculation-step">
+                    <strong>步骤1：确定已知条件</strong><br>
+                    圆心坐标：O(${x1}, ${y1})<br>
+                    圆的半径：r = ${r}<br>
+                    直线方程：${A}x + ${B}y + ${C} = 0
+                </div>
+                
+                <div class="calculation-step">
+                    <strong>步骤2：计算圆心到直线的距离</strong><br>
+                    点到直线的距离公式：d = |Ax₀ + By₀ + C| / √(A² + B²)<br>
+                    代入数值：d = |${A} × ${x1} + ${B} × ${y1} + ${C}| / √(${A}² + ${B}²)<br>
+                    d = |${A * x1} + ${B * y1} + ${C}| / √(${A * A} + ${B * B})<br>
+                    d = |${A * x1 + B * y1 + C}| / √${A * A + B * B}<br>
+                    d = ${numerator} / ${denominator} = ${d.toFixed(6)}
+                </div>
+                
+                <div class="calculation-step">
+                    <strong>步骤3：比较距离与半径</strong><br>
+                    计算得到的距离：d = ${d.toFixed(6)}<br>
+                    圆的半径：r = ${r}<br>
+                    比较结果：${d.toFixed(6)} ${d > r ? '>' : Math.abs(d - r) < 1e-10 ? '=' : '<'} ${r}
+                </div>
+            `;
+            
+            document.getElementById('calculation-steps').innerHTML = stepsHTML;
+            document.getElementById('final-result').innerHTML = `
+                <strong>最终结论：</strong>${relationshipDesc}<br>
+                <strong>位置关系：</strong>直线与圆<strong style="color: #e74c3c; font-size: 24px;">${relationship}</strong>
+            `;
+            
+            document.getElementById('result').style.display = 'block';
+            
+            // 滚动到结果部分
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 初始化绘制
+        drawCoordinateSystem();
+        
+        // 添加回车键支持
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateRelationship();
+                }
+            });
+        });
+        
+        // 页面加载时自动计算一次
+        window.onload = function() {
+            calculateRelationship();
+        };
+    </script>
+</body>
+</html>
